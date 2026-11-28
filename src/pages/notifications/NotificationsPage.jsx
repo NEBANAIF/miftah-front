@@ -63,6 +63,7 @@ function timeAgo(iso) {
 export default function NotificationsPage() {
   const { hasPermission } = useAuth();
   const canReview = hasPermission('ACTIVITY_REVIEW');
+  const canSettle = hasPermission('WAREHOUSE_SETTLE');
   const { counts, refresh } = useNotificationCounts();
 
   const [tab, setTab] = useState('UNREAD');
@@ -216,6 +217,7 @@ export default function NotificationsPage() {
                   key={n.id}
                   n={n}
                   canReview={canReview}
+                  canSettle={canSettle}
                   busy={busyId === n.id}
                   onRead={() => run(n, markNotificationRead)}
                   onHold={() => run(n, holdNotification)}
@@ -231,9 +233,11 @@ export default function NotificationsPage() {
   );
 }
 
-function NotificationItem({ n, canReview, busy, onRead, onHold, onApprove }) {
+function NotificationItem({ n, canReview, canSettle, busy, onRead, onHold, onApprove }) {
   const type = TYPE_ICON[n.type] ?? TYPE_ICON.STOCK_CHANGE;
   const held = n.referenceType === HELD_REQUEST;
+  // Stock the warehouse gave out: "approving" it means settling it into sales, so the button opens that step.
+  const giveOut = n.referenceType === 'WAREHOUSE_ENTRY';
   const review = (held ? HELD_BADGE : REVIEW_BADGE)[n.reviewStatus] ?? REVIEW_BADGE.PENDING;
   const navigate = useNavigate();
 
@@ -267,10 +271,13 @@ function NotificationItem({ n, canReview, busy, onRead, onHold, onApprove }) {
             // Approving moves the stock, so it is done where the full details (cost included) are shown.
             <button onClick={() => navigate('/batches')} className="btn btn-primary btn-sm">Review &amp; approve</button>
           )}
-          {!held && canReview && n.reviewStatus === 'PENDING' && (
+          {giveOut && canSettle && n.reviewStatus !== 'APPROVED' && (
+            <button onClick={() => navigate(`/warehouse?tab=settle&entry=${n.referenceId}`)} className="btn btn-primary btn-sm">Review &amp; settle</button>
+          )}
+          {!held && !giveOut && canReview && n.reviewStatus === 'PENDING' && (
             <button onClick={onHold} disabled={busy} className="btn btn-secondary btn-sm">Hold</button>
           )}
-          {!held && canReview && n.reviewStatus !== 'APPROVED' && (
+          {!held && !giveOut && canReview && n.reviewStatus !== 'APPROVED' && (
             <button onClick={onApprove} disabled={busy} className="btn btn-primary btn-sm">Approve</button>
           )}
           {!n.read && (

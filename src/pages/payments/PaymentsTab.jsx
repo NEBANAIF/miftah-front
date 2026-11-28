@@ -11,6 +11,9 @@ import Badge from '../../components/Badge.jsx';
 import Modal from '../../components/Modal.jsx';
 import { formatMoney, formatDateTime } from '../../utils/format.js';
 import ExportButton from '../../components/ExportButton.jsx';
+import FilterBar, { FilterField } from '../../components/FilterBar.jsx';
+import ElegantSelect from '../../components/ElegantSelect.jsx';
+import SearchInput from '../../components/SearchInput.jsx';
 import { fetchAllPages } from '../../utils/exporter.js';
 
 const METHODS = ['CASH', 'BANK', 'CREDIT'];
@@ -151,53 +154,37 @@ export default function PaymentsTab() {
         />
       </div>
 
-      <div className="mb-3 flex flex-wrap items-end gap-3">
-        <label className="block">
-          <span className="label">Customer or sale #</span>
-          <input type="search" className="input w-full sm:w-56" placeholder="Name, phone or sale number…" value={filters.search}
-            onChange={(e) => setFilter('search', e.target.value)} />
-        </label>
-        <label className="block">
-          <span className="label">From</span>
-          <input type="date" className="input" value={filters.from} max={filters.to || undefined}
-            onChange={(e) => setFilter('from', e.target.value)} />
-        </label>
-        <label className="block">
-          <span className="label">To</span>
-          <input type="date" className="input" value={filters.to} min={filters.from || undefined}
-            onChange={(e) => setFilter('to', e.target.value)} />
-        </label>
-        <label className="block">
-          <span className="label">Method</span>
-          <select className="input" value={filters.method} onChange={(e) => setFilter('method', e.target.value)}>
+      <FilterBar
+        from={filters.from} to={filters.to} dateLabel="Payment date"
+        onDates={(r) => { setPage(0); setFilters((c) => ({ ...c, from: r.from, to: r.to })); }}
+        active={anyFilter} onClear={() => { setPage(0); setFilters(EMPTY_FILTERS); }}
+      >
+        <FilterField label="Customer or sale #">
+          <SearchInput value={filters.search} onChange={(v) => setFilter('search', v)} placeholder="Name, phone or sale number…" width="w-full sm:w-56" />
+        </FilterField>
+        <FilterField label="Method">
+          <ElegantSelect value={filters.method} onChange={(v) => setFilter('method', v)} ariaLabel="Filter by payment method" minWidth={130}>
             <option value="">All</option>
             {METHODS.map((m) => <option key={m} value={m}>{m}</option>)}
-          </select>
-        </label>
+          </ElegantSelect>
+        </FilterField>
         {banks.length > 0 && (
-          <label className="block">
-            <span className="label">Bank</span>
-            <select className="input" value={filters.bankId} onChange={(e) => setFilter('bankId', e.target.value)}>
+          <FilterField label="Bank">
+            <ElegantSelect value={filters.bankId} onChange={(v) => setFilter('bankId', v)} ariaLabel="Filter by bank" minWidth={170}>
               <option value="">All banks</option>
               {banks.map((b) => (
                 <option key={b.id} value={b.id}>{b.accountEnding ? `${b.name} - ending ${b.accountEnding}` : b.name}</option>
               ))}
-            </select>
-          </label>
+            </ElegantSelect>
+          </FilterField>
         )}
-        <label className="block">
-          <span className="label">Paid for</span>
-          <select className="input" value={filters.referenceType} onChange={(e) => setFilter('referenceType', e.target.value)}>
+        <FilterField label="Paid for">
+          <ElegantSelect value={filters.referenceType} onChange={(v) => setFilter('referenceType', v)} ariaLabel="Filter by what was paid for" minWidth={150}>
             <option value="">Everything</option>
             {Object.entries(REFERENCE_LABELS).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
-          </select>
-        </label>
-        {anyFilter && (
-          <button type="button" className="btn btn-ghost btn-sm" onClick={() => { setPage(0); setFilters(EMPTY_FILTERS); }}>
-            Clear filters
-          </button>
-        )}
-      </div>
+          </ElegantSelect>
+        </FilterField>
+      </FilterBar>
 
       {status === 'loading' && <LoadingState />}
       {status === 'error' && <ErrorState message={error} onRetry={load} />}

@@ -87,7 +87,7 @@ export default function Icon({ name, size, className = '', strokeWidth = 1.75, .
       className={`shrink-0 ${className}`}
       {...rest}
     >
-      {paths}
+      {paths.map((node, i) => React.cloneElement(node, { key: i }))}
     </svg>
   );
 }

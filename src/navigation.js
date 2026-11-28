@@ -27,8 +27,10 @@ export const NAV_SECTIONS = [
   {
     label: 'Inventory',
     items: [
-      { label: 'Inventory', to: '/inventory', icon: 'inventory', permissions: ['INVENTORY_VIEW'] },
+      { label: 'Inventory', to: '/inventory', icon: 'inventory', permissions: ['INVENTORY_VIEW', 'PRODUCT_VIEW'] },
       { label: 'Batches', to: '/batches', icon: 'batches', permissions: ['BATCH_VIEW'] },
+      // The warehouse operator's page (record stock in/out - quantities only) and the admin's "settle into sales" tab.
+      { label: 'Warehouse', to: '/warehouse', icon: 'building', permissions: ['WAREHOUSE_LOG', 'WAREHOUSE_SETTLE'], workplace: 'WAREHOUSE' },
       { label: 'Transfers', to: '/transfers', icon: 'transfers', permissions: ['TRANSFER_CREATE', 'TRANSFER_APPROVE', 'TRANSFER_RECEIVE'] },
       { label: 'Stock History', to: '/stock-history', icon: 'history', permissions: ['STOCK_HISTORY_VIEW'] },
     ],
@@ -72,22 +74,33 @@ export const ROUTE_PERMISSIONS = Object.fromEntries(
   NAV_SECTIONS.flatMap((section) => section.items.map((item) => [item.to, item.permissions])),
 );
 
-function canOpen(item, hasPermission) {
+/**
+ * `workplace: 'WAREHOUSE'` pages are for warehouse branches only: a user tied to a store (a store-type role) never sees
+ * them, even if their role has the permission. The Super Admin is not tied to a branch, so it is decided by the branch
+ * chosen on the page itself.
+ */
+export function worksAt(user, workplace) {
+  if (!workplace || !user || user.role === 'SUPER_ADMIN') return true;
+  return String(user.role || '').startsWith(workplace);
+}
+
+function canOpen(item, hasPermission, user) {
+  if (!worksAt(user, item.workplace)) return false;
   return item.permissions.length === 0 || item.permissions.some((p) => hasPermission(p));
 }
 
 /** The sections and links this user may see; a section with no links left is dropped. */
-export function visibleSections(hasPermission) {
+export function visibleSections(hasPermission, user) {
   return NAV_SECTIONS
-    .map((section) => ({ ...section, items: section.items.filter((item) => canOpen(item, hasPermission)) }))
+    .map((section) => ({ ...section, items: section.items.filter((item) => canOpen(item, hasPermission, user)) }))
     .filter((section) => section.items.length > 0);
 }
 
 /** Where to send someone who has just logged in: the first page they can open, or null if none. */
-export function firstAllowedPath(hasPermission) {
+export function firstAllowedPath(hasPermission, user) {
   for (const section of NAV_SECTIONS) {
     for (const item of section.items) {
-      if (canOpen(item, hasPermission)) return item.to;
+      if (canOpen(item, hasPermission, user)) return item.to;
     }
   }
   return null;

@@ -195,7 +195,7 @@ export default function PurchasesPage() {
           <ExportButton
             title="Purchase Orders" columns={EXPORT_COLUMNS} scoped productFilter
             dateField="orderDate" dateLabel="Order date"
-            nameFields={['orderNumber', 'supplierName', 'branchName']} nameLabel="Supplier or order number"
+            nameFields={['orderNumber', 'supplierName', 'branchName', (r) => (r.items || []).map((i) => i.productName).join(' ')]} nameLabel="Supplier, order number or product"
             initialFrom={from} initialTo={to} initialProduct={product}
             extraFilters={exportFilters} initialExtra={{ ...pf, status: statusFilter }}
             fetchRows={({ serverFrom, serverTo, scopeParams: sp, productId, extra }) => fetchAllPages(searchPurchaseOrders, {
@@ -227,8 +227,8 @@ export default function PurchasesPage() {
               {ORDER_STATUSES.map((s) => <option key={s} value={s}>{s.replace(/_/g, ' ')}</option>)}
             </ElegantSelect>
           </FilterField>
-          <FilterField label="Order # or supplier">
-            <SearchInput value={search} onChange={(v) => { setPage(0); setSearch(v); }} placeholder="Search order # or supplier…" width="w-full sm:w-52" />
+          <FilterField label="Order #, supplier or product">
+            <SearchInput value={search} onChange={(v) => { setPage(0); setSearch(v); }} placeholder="Search order #, supplier or product…" width="w-full sm:w-52" />
           </FilterField>
           <FilterField label="Product" className="min-w-[200px] max-w-xs flex-1">
             <ProductSelect key={productBoxKey} value={product} onChange={(p) => { setPage(0); setProduct(p); }} placeholder="All products — type to pick one…" />

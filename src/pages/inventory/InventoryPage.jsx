@@ -1,9 +1,11 @@
 import React, { useState } from 'react';
+import { useAuth } from '../../auth/AuthContext.jsx';
 import StockOverviewTab from './StockOverviewTab.jsx';
 import ProductsTab from './ProductsTab.jsx';
 
+// Stock Overview needs "View inventory"; the Products list is also open to "View products" on its own.
 const TABS = [
-  { key: 'overview', label: 'Stock Overview' },
+  { key: 'overview', label: 'Stock Overview', permission: 'INVENTORY_VIEW' },
   { key: 'products', label: 'Products' },
 ];
 
@@ -14,14 +16,16 @@ const TABS = [
  * much" is the question this page exists to answer first.
  */
 export default function InventoryPage() {
-  const [tab, setTab] = useState('overview');
+  const { hasPermission } = useAuth();
+  const tabs = TABS.filter((t) => !t.permission || hasPermission(t.permission));
+  const [tab, setTab] = useState(tabs[0]?.key);
 
   return (
     <div>
       <h1 className="page-title mb-4">Inventory</h1>
 
       <div className="mb-4 flex gap-1 overflow-x-auto border-b border-cream-300">
-        {TABS.map((t) => (
+        {tabs.map((t) => (
           <button
             key={t.key}
             onClick={() => setTab(t.key)}

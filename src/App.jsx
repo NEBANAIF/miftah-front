@@ -12,6 +12,7 @@ import CustomersPage from './pages/customers/CustomersPage.jsx';
 import LoansPage from './pages/loans/LoansPage.jsx';
 import DebtsPage from './pages/debts/DebtsPage.jsx';
 import ReturnsPage from './pages/returns/ReturnsPage.jsx';
+import WarehousePage from './pages/warehouse/WarehousePage.jsx';
 import TransfersPage from './pages/transfers/TransfersPage.jsx';
 import StockHistoryPage from './pages/stock-history/StockHistoryPage.jsx';
 import SuppliersPage from './pages/suppliers/SuppliersPage.jsx';
@@ -39,7 +40,7 @@ function HomeRedirect() {
   if (status === 'anonymous' || !user) {
     return <Navigate to="/login" replace />;
   }
-  const target = firstAllowedPath(hasPermission);
+  const target = firstAllowedPath(hasPermission, user);
   if (!target) {
     return (
       <div className="flex h-screen items-center justify-center p-8 text-center">
@@ -77,6 +78,7 @@ export default function App() {
         <Route path="/debts" element={<ProtectedRoute requiredPermission={ROUTE_PERMISSIONS['/debts']}><DebtsPage /></ProtectedRoute>} />
         <Route path="/loans" element={<ProtectedRoute requiredPermission={ROUTE_PERMISSIONS['/loans']}><LoansPage /></ProtectedRoute>} />
         <Route path="/returns" element={<ProtectedRoute requiredPermission={ROUTE_PERMISSIONS['/returns']}><ReturnsPage /></ProtectedRoute>} />
+        <Route path="/warehouse" element={<ProtectedRoute requiredPermission={ROUTE_PERMISSIONS['/warehouse']}><WarehousePage /></ProtectedRoute>} />
         <Route path="/transfers" element={<ProtectedRoute requiredPermission={ROUTE_PERMISSIONS['/transfers']}><TransfersPage /></ProtectedRoute>} />
         <Route path="/stock-history" element={<ProtectedRoute requiredPermission={ROUTE_PERMISSIONS['/stock-history']}><StockHistoryPage /></ProtectedRoute>} />
         <Route path="/suppliers" element={<ProtectedRoute requiredPermission={ROUTE_PERMISSIONS['/suppliers']}><SuppliersPage /></ProtectedRoute>} />

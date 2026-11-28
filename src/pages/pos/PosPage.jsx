@@ -10,6 +10,7 @@ import { extractErrorMessage } from '../../api/client.js';
 import Icon from '../../components/Icon.jsx';
 import { formatMoney } from '../../utils/format.js';
 import ConfirmDialog from '../../components/ConfirmDialog.jsx';
+import OutsideItemDialog from './OutsideItemDialog.jsx';
 
 const PAYMENT_METHODS = ['CASH', 'BANK', 'CREDIT'];
 const SALE_EXPENSE_CATEGORIES = ['LABOR', 'TRANSPORT', 'MAINTENANCE', 'OTHER'];
@@ -75,6 +76,7 @@ export default function PosPage() {
   const [error, setError] = useState(null);
   const [receipt, setReceipt] = useState(null);
   const [confirmOpen, setConfirmOpen] = useState(false);
+  const [outsideOpen, setOutsideOpen] = useState(false);   // the Buy & sell dialog
 
   const subtotal = cart.reduce((sum, line) => sum + line.unitPrice * line.quantity, 0);
   const discount = Number(discountAmount) || 0;
@@ -115,7 +117,7 @@ export default function PosPage() {
   function addToCart(product) {
     setCart((prev) => {
       // Adding the same product again (on automatic batch selection) just raises its quantity.
-      const existing = prev.find((line) => line.productId === product.id && line.batchId === '');
+      const existing = prev.find((line) => !line.outside && line.productId === product.id && line.batchId === '');
       if (existing) {
         return prev.map((line) => (line.lineId === existing.lineId
           ? { ...line, quantity: line.quantity + 1, quantityText: String(line.quantity + 1) }
@@ -154,7 +156,20 @@ export default function PosPage() {
   // The box may be empty while typing; totals use at least 1 and the box resets to it on blur.
   function updateQuantity(lineId, text) {
     const digits = text.replace(/\D/g, '');
-    updateLine(lineId, { quantity: Math.max(1, parseInt(digits, 10) || 1), quantityText: digits });
+    const quantity = Math.max(1, parseInt(digits, 10) || 1);
+    setCart((prev) => prev.map((line) => {
+      if (line.lineId !== lineId) return line;
+      // a registered product partly bought outside can never have more bought outside than is sold
+      const outside = line.outside && line.productId
+        ? { ...line.outside, quantity: Math.min(line.outside.quantity ?? quantity, quantity) }
+        : line.outside;
+      return { ...line, quantity, quantityText: digits, outside };
+    }));
+  }
+
+  function addOutsideLine(line) {
+    setCart((prev) => [...prev, { ...line, lineId: nextLineId.current++, batchId: '', editing: false }]);
+    setOutsideOpen(false);
   }
 
   function addSaleExpense() {
@@ -246,6 +261,7 @@ export default function PosPage() {
           quantity: line.quantity,
           unitPrice: line.unitPrice,
           batchId: line.batchId || null,
+          outside: line.outside || undefined,   // bought next door for this sale (Buy & sell)
         })),
         discountAmount: discount,
         paymentMethod,
@@ -302,6 +318,9 @@ export default function PosPage() {
             className="input mt-1"
           />
           {searching && <p className="mt-2 text-xs text-ink-400">Searching...</p>}
+          <button type="button" onClick={() => setOutsideOpen(true)} className="btn btn-secondary btn-sm mt-3">
+            <Icon name="plus" size={15} /> Buy &amp; sell — bought it next door
+          </button>
           {productResults.length > 0 && (
             <ul className="mt-2 max-h-72 divide-y divide-cream-200 overflow-y-auto rounded-lg border border-cream-300 shadow-xs">
               {productResults.map((p) => (
@@ -337,7 +356,9 @@ export default function PosPage() {
                       <div className="min-w-0 flex-1">
                         <p className="truncate text-sm font-medium text-slate-800">{line.name}</p>
                         <p className="truncate text-xs text-ink-400">
-                          {line.sku} · {chosen ? `Batch ${chosen.batchNumber}` : line.batchId ? 'Chosen batch' : 'Oldest batch first'}
+                          {line.outside
+                            ? `${line.sku} · Bought outside · cost ${formatMoney(line.outside.unitCost)} each`
+                            : `${line.sku} · ${chosen ? `Batch ${chosen.batchNumber}` : line.batchId ? 'Chosen batch' : 'Oldest batch first'}`}
                         </p>
                       </div>
                       <div className="text-right">
@@ -391,7 +412,7 @@ export default function PosPage() {
                             className="input"
                           />
                         </label>
-                        {canChooseBatch && (
+                        {canChooseBatch && !line.outside && (
                         <label className="col-span-2 block">
                           <span className="mb-1 block text-xs font-medium text-ink-500">Batch (optional)</span>
                           <select
@@ -628,6 +649,7 @@ export default function PosPage() {
         </div>
       </div>
 
+      <OutsideItemDialog open={outsideOpen} branchId={user.branchId} onClose={() => setOutsideOpen(false)} onAdd={addOutsideLine} />
       <ConfirmDialog
         open={confirmOpen}
         title="Complete this sale?"

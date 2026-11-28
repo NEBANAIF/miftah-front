@@ -6,6 +6,7 @@ import {
 import { extractErrorMessage } from '../../api/client.js';
 import { useBranchScope } from '../../branch/BranchContext.jsx';
 import { useAuth } from '../../auth/AuthContext.jsx';
+import DateRangeFilter from '../../components/DateRangeFilter.jsx';
 import LoadingState from '../../components/LoadingState.jsx';
 import ErrorState from '../../components/ErrorState.jsx';
 import EmptyState from '../../components/EmptyState.jsx';
@@ -240,25 +241,10 @@ export default function ReportsPage() {
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <div className="flex flex-wrap rounded-lg border border-cream-300 bg-cream-50 p-0.5 shadow-xs">
-            {PRESETS.map((p) => (
-              <button
-                key={p.key}
-                type="button"
-                onClick={() => { const r = presetRange(p.key); setFrom(r.from); setTo(r.to); }}
-                className={`rounded-md px-2.5 py-1.5 text-[13px] font-medium transition ${
-                  activePreset === p.key ? 'bg-cream-100 text-sage-700' : 'text-ink-500 hover:text-ink-900'
-                }`}
-              >
-                {p.label}
-              </button>
-            ))}
-          </div>
-          <div className="flex items-center gap-1.5">
-            <input type="date" value={from} max={to} aria-label="From date" onChange={(e) => setFrom(e.target.value)} className="input h-9 w-auto py-1.5" />
-            <span className="text-sm text-ink-400">to</span>
-            <input type="date" value={to} min={from} max={toLocalIsoDate(new Date())} aria-label="To date" onChange={(e) => setTo(e.target.value)} className="input h-9 w-auto py-1.5" />
-          </div>
+          <DateRangeFilter
+            from={from} to={to} allowAll={false} maxDate={toLocalIsoDate(new Date())} dateLabel="Report"
+            onChange={(r) => { setFrom(r.from); setTo(r.to); }}
+          />
         </div>
       </div>
 

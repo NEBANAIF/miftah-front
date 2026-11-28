@@ -33,9 +33,9 @@ const ACTIVE_BG = 'var(--sidebar-active-bg)';
 const HOVER_BG  = 'var(--sidebar-hover)';
 
 export default function Sidebar({ open, onClose, collapsed = false, onToggleCollapse }) {
-  const { hasPermission } = useAuth();
+  const { hasPermission, user } = useAuth();
   const { appName } = useAppName();
-  const sections = visibleSections(hasPermission);
+  const sections = visibleSections(hasPermission, user);
   const { counts } = useNotificationCounts();
   const unread = counts?.unread ?? 0;
 

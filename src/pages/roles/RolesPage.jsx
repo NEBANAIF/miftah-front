@@ -280,7 +280,7 @@ export default function RolesPage() {
             {!readOnly && (
               <div className="flex flex-wrap items-center justify-between gap-2 pt-2">
                 <div>
-                  {current && !current.systemRole && (
+                  {current && !current.superAdmin && (
                     <>
                       <button
                         type="button"

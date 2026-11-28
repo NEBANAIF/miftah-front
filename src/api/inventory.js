@@ -1,14 +1,15 @@
 import apiClient from './client.js';
 
 /**
- * GET /api/inventory/overview - the whole Product x Branch matrix in one
- * call (no pagination server-side; this is meant to be read as one
- * screen, not paged - see StockOverviewResponse). Returns
- * { branches: [{branchId, branchName, branchType}], rows: [{productId,
- * productName, sku, quantityByBranch: {branchId: qty}, total}] }.
+ * GET /api/inventory/overview - ONE PAGE of the Product x Branch matrix. The server pages and searches
+ * (name or SKU), so it stays fast however many products exist. Returns
+ * { branches: [{branchId, branchName, branchType}] (all columns), rows: [{productId, productName, sku,
+ *   quantityByBranch: {branchId: qty}, total}] (this page only), page, size, totalElements, totalPages, last }.
  */
-export function getInventoryOverview({ scope = 'ALL', branchId } = {}) {
-  return apiClient.get('/inventory/overview', { params: { scope, branchId } }).then((res) => res.data);
+export function getInventoryOverview({ scope = 'ALL', branchId, page = 0, size = 20, search } = {}) {
+  return apiClient
+    .get('/inventory/overview', { params: { scope, branchId, page, size, search: search || undefined } })
+    .then((res) => res.data);
 }
 
 /**

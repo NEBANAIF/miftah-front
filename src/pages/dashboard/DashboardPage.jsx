@@ -11,6 +11,7 @@ import KpiCard from '../../components/KpiCard.jsx';
 import Icon from '../../components/Icon.jsx';
 import BranchBarChart from '../../components/charts/BranchBarChart.jsx';
 import DonutChart from '../../components/charts/DonutChart.jsx';
+import DateRangeFilter from '../../components/DateRangeFilter.jsx';
 import { formatMoney, formatDate, formatDateTime, todayIsoDate, toIsoDate } from '../../utils/format.js';
 
 /**
@@ -119,45 +120,10 @@ export default function DashboardPage() {
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <div className="flex rounded-lg border border-cream-300 bg-cream-50 p-0.5 shadow-xs">
-            {[
-              { label: 'Today', days: 0 },
-              { label: '7d', days: 7 },
-              { label: '30d', days: 30 },
-            ].map((p) => (
-              <button
-                key={p.label}
-                type="button"
-                onClick={() => applyPreset(p.days)}
-                className={`rounded-md px-2.5 py-1.5 text-[13px] font-medium transition ${
-                  activePreset(p.days) ? 'bg-cream-100 text-sage-700' : 'text-ink-500 hover:text-ink-900'
-                }`}
-              >
-                {p.label}
-              </button>
-            ))}
-          </div>
-
-          <div className="flex items-center gap-1.5">
-            <input
-              type="date"
-              value={from}
-              max={to}
-              aria-label="From date"
-              onChange={(e) => setFrom(e.target.value)}
-              className="input h-9 w-auto py-1.5"
-            />
-            <span className="text-sm text-ink-400">to</span>
-            <input
-              type="date"
-              value={to}
-              min={from}
-              max={todayIsoDate()}
-              aria-label="To date"
-              onChange={(e) => setTo(e.target.value)}
-              className="input h-9 w-auto py-1.5"
-            />
-          </div>
+          <DateRangeFilter
+            from={from} to={to} allowAll={false} maxDate={todayIsoDate()} dateLabel="Dashboard"
+            onChange={(r) => { setFrom(r.from); setTo(r.to); }}
+          />
 
           <button type="button" onClick={load} className="btn-icon border border-cream-300 bg-cream-50" aria-label="Refresh" title="Refresh">
             <Icon name="refresh" size={16} className={state === 'loading' ? 'animate-spin' : ''} />

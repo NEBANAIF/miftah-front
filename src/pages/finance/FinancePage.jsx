@@ -5,6 +5,7 @@ import { useAuth } from '../../auth/AuthContext.jsx';
 import { useBranchScope } from '../../branch/BranchContext.jsx';
 import LoadingState from '../../components/LoadingState.jsx';
 import ErrorState from '../../components/ErrorState.jsx';
+import DateRangeFilter from '../../components/DateRangeFilter.jsx';
 import KpiCard from '../../components/KpiCard.jsx';
 import DataTable from '../../components/DataTable.jsx';
 import Pagination from '../../components/Pagination.jsx';
@@ -78,11 +79,10 @@ export default function FinancePage() {
     <div>
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <h1 className="page-title">Finance</h1>
-        <div className="flex items-center gap-2 text-sm">
-          <input type="date" value={from} onChange={(e) => setFrom(e.target.value)} className="input" />
-          <span className="text-ink-400">to</span>
-          <input type="date" value={to} onChange={(e) => setTo(e.target.value)} className="input" />
-        </div>
+        <DateRangeFilter
+          from={from} to={to} allowAll={false} maxDate={today()} dateLabel="Finance"
+          onChange={(r) => { setFrom(r.from); setTo(r.to); }}
+        />
       </div>
 
       {status === 'loading' && <LoadingState label="Calculating P&L..." />}

@@ -22,10 +22,10 @@
   --ring:        rgba(163, 166, 118, 0.35);
 
   /* Look & feel options (Settings > Appearance overrides these at runtime) */
-  --font-ui:      'Inter', ui-sans-serif, system-ui, sans-serif;
-  --font-body:    'Lora', Georgia, ui-serif, serif;
-  --font-heading: 'Cormorant Garamond', Georgia, ui-serif, serif;
-  --font-table:   'Inter', ui-sans-serif, system-ui, sans-serif;
+  --font-ui:      'Inter', 'Noto Sans Ethiopic', ui-sans-serif, system-ui, sans-serif;
+  --font-body:    'Lora', 'Noto Sans Ethiopic', Georgia, ui-serif, serif;
+  --font-heading: 'Cormorant Garamond', 'Noto Sans Ethiopic', Georgia, ui-serif, serif;
+  --font-table:   'Inter', 'Noto Sans Ethiopic', ui-sans-serif, system-ui, sans-serif;
   --font-scale:   1;
   --bg-translucent: rgba(245,245,220,0.92);
   --input-bg:       rgba(255,252,238,0.85);
@@ -303,3 +303,145 @@ input[type='date']::-webkit-calendar-picker-indicator:hover { opacity: 0.85; }
   .input, select.input, textarea.input { font-size: 16px; }
   body { overflow-x: hidden; }
 }
+
+/* ═════════════════════════════════════════════════
+   PHONE POLISH (screens under 768px)
+   Bottom tab bar, bigger touch targets, softer cards, bottom-sheet pop-ups, tidy KPI figures.
+   Nothing here changes tablets or desktops.
+   ═════════════════════════════════════════════════ */
+
+/* KPI figure: the size is chosen per card from the length of the number (see KpiCard.jsx). */
+.kpi-value { font-size: var(--kpi-fs-phone, 24px); }
+@media (min-width: 640px) { .kpi-value { font-size: var(--kpi-fs-wide, 26px); } }
+
+/* Bottom tab bar */
+.bottom-nav {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 25;
+  display: flex; align-items: stretch; justify-content: space-around; gap: 2px;
+  padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+  background: var(--bg-translucent);
+  -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
+  border-top: 1px solid var(--card-border);
+  border-radius: 20px 20px 0 0;
+  box-shadow: 0 -8px 26px -12px rgba(40, 35, 15, 0.28);
+}
+.bottom-tab {
+  flex: 1 1 0; min-width: 0;
+  display: flex; flex-direction: column; align-items: center; gap: 3px;
+  padding: 4px 2px; background: none; border: 0; cursor: pointer;
+  color: var(--text-muted); font-family: var(--font-ui); font-size: 10.5px; font-weight: 600; line-height: 1.1;
+  -webkit-tap-highlight-color: transparent; transition: color 0.15s;
+}
+.bottom-tab-icon {
+  position: relative; display: flex; align-items: center; justify-content: center;
+  width: 54px; height: 30px; border-radius: 999px;
+  transition: background 0.18s, transform 0.18s;
+}
+.bottom-tab.is-active { color: var(--sidebar); }
+.bottom-tab.is-active .bottom-tab-icon { background: var(--ring); transform: translateY(-1px); }
+.bottom-tab:active .bottom-tab-icon { transform: scale(0.9); }
+.bottom-tab-label { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bottom-tab-dot {
+  position: absolute; top: 2px; right: 13px; width: 10px; height: 10px; border-radius: 999px;
+  background: #ef4444; border: 2px solid var(--card-bg);
+}
+
+/* Pop-ups slide up from the bottom like a native sheet */
+@keyframes sheet-up { from { transform: translateY(40px); opacity: 0.6; } to { transform: translateY(0); opacity: 1; } }
+.modal-sheet { animation: sheet-up 0.26s cubic-bezier(0.16, 1, 0.3, 1); }
+@keyframes modal-pop { from { opacity: 0; transform: translateY(6px) scale(0.985); } to { opacity: 1; transform: none; } }
+@media (min-width: 640px) { .modal-sheet { animation: modal-pop 0.18s cubic-bezier(0.16, 1, 0.3, 1); } }
+
+@media (max-width: 767px) {
+  html { -webkit-text-size-adjust: 100%; }
+  body { -webkit-tap-highlight-color: transparent; overscroll-behavior-y: none; }
+
+  /* Fingers are bigger than mouse pointers: 44px minimum targets */
+  .btn { min-height: 44px; padding-left: 1rem; padding-right: 1rem; border-radius: 12px; }
+  .btn-sm { min-height: 40px; }
+  .btn-icon, .btn-icon-danger { height: 42px; width: 42px; border-radius: 12px; }
+  .input, select.input { min-height: 46px; border-radius: 12px; }
+  .btn:active { transform: scale(0.97); }
+
+  /* Softer, rounder cards */
+  .card { border-radius: 16px; }
+  .card-header { padding: 0.8rem 1rem; }
+  .page-title { font-size: 24px; }
+  .th, .td { padding-top: 0.7rem; padding-bottom: 0.7rem; }
+
+  /* Pop-up buttons: full-width and easy to hit */
+  .modal-footer { flex-direction: column-reverse; align-items: stretch; }
+  .modal-footer .btn { width: 100%; }
+
+  /* Charts and wide content scroll inside themselves, never the whole page */
+  .recharts-wrapper { max-width: 100%; }
+}
+
+/* The bottom bar uses the same dark/colour themes as the rest of the app */
+@media (prefers-reduced-motion: reduce) {
+  .modal-sheet, .bottom-tab-icon, .btn { animation: none !important; transition: none !important; }
+}
+
+/* ═════════════════════════════════════════════════
+   FILTERS & PERIOD DROPDOWN - one look on phone and desktop
+   ═════════════════════════════════════════════════ */
+.filter-card {
+  margin-bottom: 0.9rem; padding: 0.8rem;
+  border-radius: 18px; border: 1px solid var(--card-border); background: var(--card-bg);
+  box-shadow: 0 1px 2px rgba(60, 55, 30, 0.04), 0 14px 30px -20px rgba(60, 55, 30, 0.32);
+}
+.filter-label { display: block; margin-bottom: 0.3rem; font-family: var(--font-ui); font-size: 11.5px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--text-muted); }
+.filter-pinned > * { width: 100%; max-width: none; }
+
+.period-btn {
+  display: flex; align-items: center; gap: 0.55rem; width: 100%; min-height: 44px; padding: 0.45rem 0.85rem;
+  border-radius: 14px; border: 1px solid var(--card-border); background: var(--input-bg); color: var(--text);
+  font-family: var(--font-heading); font-size: 15px; letter-spacing: 0.01em; text-align: left; cursor: pointer;
+  box-shadow: 0 1px 2px rgba(60, 55, 30, 0.05);
+  transition: border-color 0.18s, box-shadow 0.18s, background 0.18s;
+}
+.period-btn:hover { border-color: var(--sidebar); }
+.period-btn[aria-expanded="true"], .period-btn:focus-visible {
+  outline: none; border-color: var(--sidebar); background: var(--input-bg-focus);
+  box-shadow: 0 0 0 3px rgba(122, 125, 85, 0.14), 0 1px 3px rgba(60, 55, 30, 0.06);
+}
+.period-btn-icon { color: var(--sidebar); }
+.period-btn-text { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.period-btn-chev { color: var(--text-muted); transition: transform 0.2s; }
+@media (min-width: 768px) { .period-btn { width: auto; min-width: 200px; min-height: 40px; } }
+
+.period-menu {
+  position: absolute; left: 0; top: calc(100% + 8px); z-index: 40; min-width: 240px; margin: 0; padding: 6px; list-style: none;
+  border-radius: 18px; border: 1px solid var(--card-border); background: var(--card-bg);
+  box-shadow: 0 22px 44px -14px rgba(40, 35, 15, 0.38), 0 2px 8px rgba(40, 35, 15, 0.08);
+  animation: modal-pop 0.16s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.period-list { margin: 0; padding: 0; list-style: none; }
+.period-item {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%;
+  padding: 0.72rem 0.9rem; border: 0; border-radius: 12px; background: none; text-align: left; cursor: pointer;
+  font-family: var(--font-ui); font-size: 14.5px; color: var(--text);
+  transition: background 0.12s;
+}
+.period-item:hover { background: color-mix(in srgb, var(--sidebar) 9%, transparent); }
+.period-item.is-active { background: color-mix(in srgb, var(--sidebar) 15%, transparent); font-weight: 600; color: var(--sidebar); }
+.period-sep { margin-top: 4px; padding-top: 4px; border-top: 1px solid var(--card-border); }
+.period-mini { display: block; margin-bottom: 0.2rem; font-family: var(--font-ui); font-size: 11px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--text-muted); }
+.period-date { min-height: 44px; border-radius: 14px; }
+@media (min-width: 768px) { .period-date { min-height: 40px; width: auto; } }
+
+.filters-btn {
+  position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; min-height: 44px; padding: 0 1rem;
+  border-radius: 14px; border: 1px solid var(--card-border); background: var(--input-bg); color: var(--text);
+  font-family: var(--font-ui); font-size: 14px; font-weight: 600; cursor: pointer;
+  box-shadow: 0 1px 2px rgba(60, 55, 30, 0.05); transition: transform 0.12s, border-color 0.18s;
+}
+.filters-btn:active { transform: scale(0.97); }
+.filters-btn:hover { border-color: var(--sidebar); }
+.filters-dot { position: absolute; top: 7px; right: 8px; width: 9px; height: 9px; border-radius: 999px; background: var(--sidebar); border: 2px solid var(--card-bg); }
+
+/* The filters sheet on a phone: every control full width, one under the other */
+.filter-sheet { display: flex; flex-direction: column; gap: 1rem; }
+.filter-sheet-field { width: 100%; }
+.filter-sheet-field > * { max-width: none; }
+.filter-sheet-field > div, .filter-sheet-field .input, .filter-sheet-field select { width: 100%; min-width: 0 !important; max-width: none; }

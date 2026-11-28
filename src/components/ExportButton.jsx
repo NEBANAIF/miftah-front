@@ -10,7 +10,7 @@ import {
   filterRows, serverRange, describeFilters, safeFileName, toLocalDay,
   exportExcel, exportCsv, exportPdf,
 } from '../utils/exporter.js';
-import { DATE_PRESETS as PRESETS, presetRange } from '../utils/dateRange.js';
+import DateRangeFilter from './DateRangeFilter.jsx';
 
 const FORMATS = [
   { value: 'xlsx', label: 'Excel template (.xlsx)', hint: 'Branded sheet with totals and filters' },
@@ -144,26 +144,11 @@ export default function ExportButton({
           {dateField && (
             <div>
               <span className="label">{dateLabel} range</span>
-              <div className="mb-2 flex flex-wrap gap-1.5">
-                {PRESETS.map(([key, label]) => (
-                  <button
-                    key={key} type="button" className="btn btn-ghost btn-sm !px-2 !py-1 text-xs"
-                    onClick={() => { const r = presetRange(key); setFrom(r.from); setTo(r.to); }}
-                  >
-                    {label}
-                  </button>
-                ))}
-              </div>
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                <label className="block">
-                  <span className="mb-1 block text-xs font-medium text-ink-500">From</span>
-                  <input type="date" className="input" value={from} max={to || undefined} onChange={(e) => setFrom(e.target.value)} />
-                </label>
-                <label className="block">
-                  <span className="mb-1 block text-xs font-medium text-ink-500">To</span>
-                  <input type="date" className="input" value={to} min={from || undefined} onChange={(e) => setTo(e.target.value)} />
-                </label>
-              </div>
+              <DateRangeFilter
+                from={from} to={to} dateLabel={dateLabel} label={`${dateLabel} range`}
+                onChange={(r) => { setFrom(r.from); setTo(r.to); }}
+                popover stack
+              />
               <p className="field-hint">Leave both empty to include every date.</p>
             </div>
           )}

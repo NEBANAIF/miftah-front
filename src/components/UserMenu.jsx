@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useAuth } from '../auth/AuthContext.jsx';
 import Icon from './Icon.jsx';
+import { promptInstall, usePwa } from '../pwa/pwa.js';
 
 /**
  * The avatar + name in the top bar, click to open: My details and Sign out.
@@ -11,6 +12,8 @@ export default function UserMenu() {
   const { user, logout } = useAuth();
   const [open, setOpen] = useState(false);
   const [showDetails, setShowDetails] = useState(false);
+  const [showIosTip, setShowIosTip] = useState(false);
+  const { canInstall, showIosHint } = usePwa();
   const rootRef = useRef(null);
 
   useEffect(() => {
@@ -64,6 +67,16 @@ export default function UserMenu() {
             <Icon name="user" size={15} className="text-ink-400" />
             My details
           </button>
+          {(canInstall || showIosHint) && (
+            <button
+              role="menuitem"
+              onClick={() => { setOpen(false); if (canInstall) promptInstall(); else setShowIosTip(true); }}
+              className="flex w-full items-center gap-2.5 px-3 py-2 text-left text-sm text-ink-700 hover:bg-cream-100"
+            >
+              <Icon name="download" size={15} className="text-ink-400" />
+              Install app
+            </button>
+          )}
           <button
             role="menuitem"
             onClick={logout}
@@ -76,6 +89,26 @@ export default function UserMenu() {
       )}
 
       {showDetails && <MyDetailsModal onClose={() => setShowDetails(false)} />}
+      {showIosTip && <IosInstallTip onClose={() => setShowIosTip(false)} />}
+    </div>
+  );
+}
+
+function IosInstallTip({ onClose }) {
+  return (
+    <div
+      className="fixed inset-0 z-40 flex items-end justify-center bg-black/30 p-4 sm:items-center"
+      onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}
+    >
+      <div className="w-full max-w-sm rounded-2xl bg-cream-50 p-5 shadow-overlay">
+        <h2 className="text-base font-semibold text-ink-900">Install app</h2>
+        <p className="mt-2 text-sm text-ink-700">
+          On iPhone and iPad: tap the Share button in Safari, then choose “Add to Home Screen”.
+        </p>
+        <div className="mt-5 flex justify-end">
+          <button onClick={onClose} className="btn btn-primary btn-sm">Close</button>
+        </div>
+      </div>
     </div>
   );
 }

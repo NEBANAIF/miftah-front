@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
 import Sidebar from './Sidebar.jsx';
 import Topbar from './Topbar.jsx';
+import BottomNav from './BottomNav.jsx';
 import { NotificationCountsProvider } from '../notifications/NotificationCountsContext.jsx';
 
 const COLLAPSE_KEY = 'erp.sidebarCollapsed';
@@ -35,10 +36,11 @@ export default function AppLayout() {
       <div className="flex min-w-0 flex-1 flex-col">
         <Topbar onOpenMenu={() => setMobileNavOpen(true)} />
         <main className="flex-1 overflow-y-auto overflow-x-hidden" style={{ background: 'var(--bg)' }}>
-          <div className="mx-auto w-full max-w-[1600px] p-4 sm:p-5 lg:p-6">
+          <div className="mx-auto w-full max-w-[1600px] p-3 pb-[calc(5.75rem+env(safe-area-inset-bottom))] sm:p-5 md:pb-6 lg:p-6">
             <Outlet />
           </div>
         </main>
+        <BottomNav onOpenMenu={() => setMobileNavOpen(true)} />
       </div>
     </div>
     </NotificationCountsProvider>

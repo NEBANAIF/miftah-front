@@ -10,6 +10,7 @@ import Pagination from '../../components/Pagination.jsx';
 import Badge from '../../components/Badge.jsx';
 import Modal from '../../components/Modal.jsx';
 import CustomerReturnDialog from './CustomerReturnDialog.jsx';
+import ImportSalesDialog from './ImportSalesDialog.jsx';
 import { formatMoney, formatDateTime } from '../../utils/format.js';
 import SearchInput from '../../components/SearchInput.jsx';
 import ExportButton from '../../components/ExportButton.jsx';
@@ -60,6 +61,7 @@ export default function SalesHistoryPage() {
   const [detailStatus, setDetailStatus] = useState('idle');
   const [returnDialogOpen, setReturnDialogOpen] = useState(false);
   const [voidOpen, setVoidOpen] = useState(false);
+  const [importOpen, setImportOpen] = useState(false);
 
   const load = () => {
     setStatus('loading');
@@ -98,6 +100,12 @@ export default function SalesHistoryPage() {
       <div className="card card-pad">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
           <SearchInput value={search} onChange={(v) => { setPage(0); setSearch(v); }} placeholder="Search sale #, customer or product…" />
+ <div className="flex flex-wrap items-center gap-2">
+          {hasPermission('POS_ACCESS') && (
+            <button type="button" onClick={() => setImportOpen(true)} className="btn btn-secondary btn-sm">
+              Import sales
+            </button>
+          )}
           <ExportButton
             title="Sales History" columns={EXPORT_COLUMNS} scoped productFilter
             dateField="createdAt" dateLabel="Sale date"
@@ -108,6 +116,7 @@ export default function SalesHistoryPage() {
               paymentStatus: paymentStatus || undefined, status: saleStatus || undefined, search: search || undefined,
             })}
           />
+          </div>
         </div>
 
         <FilterBar
@@ -178,7 +187,14 @@ export default function SalesHistoryPage() {
               <tbody>
                 {selectedSale.items.map((item) => (
                   <tr key={item.productId} className="border-b border-slate-50 last:border-0">
-                    <td className="py-1.5 pr-3">{item.productName}</td>
+                    <td className="py-1.5 pr-3">
+                      {item.productName}
+                      {item.outsideQuantity > 0 && (
+                        <span className="ml-2 rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-semibold text-amber-800">
+                          {item.outsideSeller ? `Bought outside · ${item.outsideSeller}` : 'Bought outside'}
+                        </span>
+                      )}
+                    </td>
                     <td className="py-1.5 pr-3 text-right">{item.quantity}</td>
                     <td className="py-1.5 pr-3 text-right">{formatMoney(item.unitPrice)}</td>
                     <td className="py-1.5 pr-3 text-right">{formatMoney(item.lineTotal)}</td>
@@ -214,8 +230,10 @@ export default function SalesHistoryPage() {
         )}
       </Modal>
 
+      <ImportSalesDialog open={importOpen} onClose={() => setImportOpen(false)} onImported={load} />
+
       {returnDialogOpen && selectedSale && (
-        <CustomerReturnDialog
+      <CustomerReturnDialog
           sale={selectedSale}
           onClose={() => setReturnDialogOpen(false)}
           onCompleted={() => { setReturnDialogOpen(false); setSelectedSale(null); load(); }}
